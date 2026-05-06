@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Assessment Survey</title>
+<style>
+  /* ============================================================
+     THEME — edit colors here
+  ============================================================ */
+  :root {
+    --accent:       #1D9E75;
+    --accent-dark:  #0F6E56;
+    --bg:           #ffffff;
+    --bg-page:      #f4f5f7;
+    --border:       #e2e4e9;
+    --text:         #1a1a1a;
+    --text-muted:   #6b7280;
+    --radius:       10px;
+    --font:         -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  /* ============================================================
+     BASE
+  ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg-page);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* ============================================================
+     CARD
+  ============================================================ */
+  .survey-card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 660px;
+  }
+
+  /* ============================================================
+     PROGRESS
+  ============================================================ */
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label { font-size: 12px; color: var(--text-muted); letter-spacing: .04em; text-transform: uppercase; }
+  .progress-pct   { font-size: 12px; color: var(--text-muted); }
+  .progress-track {
+    height: 4px;
+    background: #e5e7eb;
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width .4s ease;
+  }
+
+  /* ============================================================
+     SECTION HEADER
+  ============================================================ */
+  .section-title { font-size: 20px; font-weight: 600; margin-bottom: .35rem; }
+  .section-sub   { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 2rem; }
+
+  /* ============================================================
+     FORM FIELDS (text / email / select / date / textarea)
+  ============================================================ */
+  .field { margin-bottom: 1.25rem; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: var(--font);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus { border-color: var(--accent); }
+  .field textarea { resize: vertical; min-height: 90px; }
+
+  /* multi-select checkboxes */
+  .checkbox-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .checkbox-list label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 400;
+    transition: background .12s;
+  }
+  .checkbox-list label:hover { background: #f9fafb; }
+  .checkbox-list input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); flex-shrink: 0; }
+
+  /* ============================================================
+     SLIDER QUESTIONS
+  ============================================================ */
+  .slider-block { margin-bottom: 1.75rem; }
+  .slider-block .q-text {
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: .65rem;
+    color: var(--text);
+  }
+  .reverse-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    background: #f3f4f6;
+    color: var(--text-muted);
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    height: 4px;
+    cursor: pointer;
+    accent-color: var(--accent);
+    opacity: .4;
+    transition: opacity .2s;
+  }
+  .slider-row input[type="range"].touched { opacity: 1; }
+  .slider-num {
+    font-size: 22px;
+    font-weight: 600;
+    min-width: 34px;
+    text-align: center;
+    color: var(--accent);
+    transition: color .2s;
+  }
+  .slider-num.empty { font-size: 16px; color: var(--text-muted); }
+  .slider-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3px;
+  }
+  .slider-ends span { font-size: 11px; color: var(--text-muted); }
+
+  /* ============================================================
+     NAV BUTTONS
+  ============================================================ */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    gap: 12px;
+  }
+  .btn {
+    padding: 9px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: var(--font);
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: #f3f4f6; }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn-hidden { visibility: hidden; pointer-events: none; }
+  .error-inline {
+    font-size: 13px;
+    color: #dc2626;
+    flex: 1;
+    text-align: center;
+    display: none;
+  }
+
+  /* ============================================================
+     SUCCESS STATE
+  ============================================================ */
+  .success {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  .success-icon { font-size: 52px; margin-bottom: 1rem; }
+  .success h2 { font-size: 22px; font-weight: 600; margin-bottom: .5rem; }
+  .success p  { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="survey-card">
+
+  <!-- Progress -->
+  <div id="progress-wrap">
+    <div class="progress-meta">
+      <span class="progress-label" id="step-label">Step 1 of 10</span>
+      <span class="progress-pct"   id="step-pct">10%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="progress-bar" style="width:10%"></div>
+    </div>
+  </div>
+
+  <!-- Step content renders here -->
+  <div id="step-body"></div>
+
+  <!-- Nav -->
+  <div class="nav-row" id="nav-row">
+    <button class="btn btn-hidden" id="btn-prev" onclick="go(-1)">← Previous</button>
+    <span   class="error-inline"  id="err-msg">Please answer all required questions before continuing.</span>
+    <button class="btn btn-primary" id="btn-next" onclick="go(1)">Next →</button>
+  </div>
+
+</div><!-- /survey-card -->
+
+
+<script>
+/* ================================================================
+   CONFIGURATION
+   ----------------------------------------------------------------
+   Edit STEPS below to add, remove, or reorder sections.
+   Each step object has:
+     title  — section heading
+     sub    — subtitle / instruction text
+     fields — array of field definition objects
+
+   FIELD TYPES:
+     { type:"text",      id:"...", label:"..." }
+     { type:"email",     id:"...", label:"..." }
+     { type:"date",      id:"...", label:"..." }
+     { type:"textarea",  id:"...", label:"..." }
+     { type:"select",    id:"...", label:"...", options:["..."] }
+     { type:"multicheck",id:"...", label:"...", options:["..."], max:3 }
+     { type:"slider",    id:"...", label:"...", min:1, max:5, reverse:false }
+
+   SLIDER ENDPOINT LABELS: Edit endpointLabel() near the bottom.
+   AIRTABLE FIELD NAMES:   Edit AIRTABLE_FIELD_MAP near the bottom.
+   REDIRECT URL:           Edit REDIRECT_URL near the bottom.
+================================================================ */
+
+const STEPS = [
+
+  /* ── STEP 1 ── Opening / respondent info ────────────────────── */
+  {
+    title: "Welcome to the Marketing Assessment",
+    sub:   "This survey helps us understand how your marketing team operates. It takes about 8–10 minutes. Your answers are confidential.",
+    fields: [
+      { type:"text",  id:"name",  label:"Your name" },
+      { type:"email", id:"email", label:"Email address" },
+      { type:"text",  id:"org",   label:"Organization name", note:"Auto-filled from your email domain" },
+    ]
+  },
+
+  /* ── STEP 2 ── About you ─────────────────────────────────────── */
+  {
+    title: "About you",
+    sub:   "Tell us a little about your role.",
+    fields: [
+      { type:"select", id:"seniority", label:"Level of seniority",
+        options:["Individual contributor","Manager","Director","VP / C-suite","Founder / Owner"] },
+      { type:"date",   id:"date",      label:"Today's date" },
+    ]
+  },
+
+  /* ── STEP 3 ── Purpose ───────────────────────────────────────── */
+  {
+    title: "Purpose",
+    sub:   "Rate how much you agree with each statement about your marketing team's sense of purpose.",
+    fields: [
+      { type:"slider", id:"p1",  label:"Our marketing team shares a clear understanding of the story our company tells the market." },
+      { type:"slider", id:"p2",  label:"Recent campaigns reinforce the same core narrative rather than introducing unrelated messages." },
+      { type:"slider", id:"p3",  label:"Marketing leadership consistently communicates the role marketing plays in company growth." },
+      { type:"slider", id:"p4",  label:"Our campaigns clearly connect to broader business goals." },
+      { type:"slider", id:"p5",  label:"A new team member could quickly understand what our marketing stands for." },
+      { type:"slider", id:"p6",  label:"Marketing initiatives feel intentionally connected rather than loosely related." },
+      { type:"slider", id:"p7",  label:"Campaign messaging often changes direction mid-campaign.", reverse:true },
+    ]
+  },
+
+  /* ── STEP 4 ── Position ──────────────────────────────────────── */
+  {
+    title: "Position",
+    sub:   "How consistently does your team understand and communicate your market position?",
+    fields: [
+      { type:"slider", id:"pos1", label:"Our team shares a consistent understanding of our ideal customer." },
+      { type:"slider", id:"pos2", label:"Different teams describe our audience in similar ways." },
+      { type:"slider", id:"pos3", label:"Our messaging clearly explains why customers should choose us instead of competitors." },
+      { type:"slider", id:"pos4", label:"Campaign messaging reinforces the same value proposition across channels." },
+      { type:"slider", id:"pos5", label:"New campaigns clearly connect to our core positioning." },
+      { type:"slider", id:"pos6", label:"Marketing initiatives consistently reinforce our differentiators." },
+      { type:"slider", id:"pos7", label:"Different teams often describe our target audience differently.", reverse:true },
+    ]
+  },
+
+  /* ── STEP 5 ── Priorities ────────────────────────────────────── */
+  {
+    title: "Priorities",
+    sub:   "How well does your team manage and communicate marketing priorities?",
+    fields: [
+      { type:"slider", id:"pr1", label:"Our marketing team has clearly defined priorities for the current quarter." },
+      { type:"slider", id:"pr2", label:"Leadership communicates which initiatives matter most." },
+      { type:"slider", id:"pr3", label:"We run a manageable number of campaigns at one time." },
+      { type:"slider", id:"pr4", label:"New marketing requests are evaluated against existing priorities." },
+      { type:"slider", id:"pr5", label:"Our team understands which campaigns deserve the most attention." },
+      { type:"slider", id:"pr6", label:"Lower-priority work is regularly postponed or declined." },
+      { type:"slider", id:"pr7", label:"Our team is frequently asked to start new initiatives before finishing existing ones.", reverse:true },
+    ]
+  },
+
+  /* ── STEP 6 ── Process ───────────────────────────────────────── */
+  {
+    title: "Process",
+    sub:   "How structured and consistent is your campaign planning and execution?",
+    fields: [
+      { type:"slider", id:"pc1", label:"Campaigns follow a consistent planning process." },
+      { type:"slider", id:"pc2", label:"Creative briefs clearly define campaign goals, audience, and messaging." },
+      { type:"slider", id:"pc3", label:"Campaign work typically begins with defined strategy before production starts." },
+      { type:"slider", id:"pc4", label:"Feedback on creative work is structured and constructive." },
+      { type:"slider", id:"pc5", label:"Approval processes are predictable and efficient." },
+      { type:"slider", id:"pc6", label:"It is clear who has final decision authority for marketing initiatives." },
+      { type:"slider", id:"pc7", label:"Campaigns sometimes begin before strategy or briefs are clearly defined.", reverse:true },
+    ]
+  },
+
+  /* ── STEP 7 ── Pride ─────────────────────────────────────────── */
+  {
+    title: "Pride",
+    sub:   "How does your team feel about the quality and standards of the work they produce?",
+    fields: [
+      { type:"slider", id:"pd1", label:"Our team takes pride in the quality of the work we produce." },
+      { type:"slider", id:"pd2", label:"Campaigns reflect a clear creative standard for the brand." },
+      { type:"slider", id:"pd3", label:"Feedback strengthens creative work rather than stalling it." },
+      { type:"slider", id:"pd4", label:"The team feels confident presenting marketing work internally." },
+      { type:"slider", id:"pd5", label:"Creative ideas are encouraged during campaign planning." },
+      { type:"slider", id:"pd6", label:"Marketing work reflects the brand experience we want customers to have." },
+      { type:"slider", id:"pd7", label:"Much of our marketing work would not feel portfolio-worthy to the team producing it.", reverse:true },
+    ]
+  },
+
+  /* ── STEP 8 ── Operational Indicators ───────────────────────── */
+  {
+    title: "Operational indicators",
+    sub:   "Help us understand your team's operational patterns.",
+    fields: [
+      { type:"select", id:"campvol", label:"Campaign volume — how many campaigns are typically active at the same time?",
+        options:["1–2","3–5","6–10","10+"] },
+      { type:"select", id:"brief", label:"How often does campaign work begin before a formal brief is completed?",
+        options:["Rarely or never","Sometimes (~25% of the time)","Often (~50% of the time)","Almost always (75%+)"] },
+      { type:"select", id:"stakeholders", label:"How many stakeholders typically review campaigns before launch?",
+        options:["1–2","3–4","5–6","7+"] },
+      { type:"select", id:"perf", label:"Performance visibility — after launch, how clearly does the team understand whether they succeeded?",
+        options:["Very unclear","Somewhat unclear","Somewhat clear","Very clear"] },
+    ]
+  },
+
+  /* ── STEP 9 ── Operational Indicators 2 ─────────────────────── */
+  {
+    title: "Operational indicators (continued)",
+    sub:   "A few more questions about constraints and leadership confidence.",
+    fields: [
+      { type:"multicheck", id:"constraints", max:3,
+        label:"What most limits marketing effectiveness today? (select up to 3)",
+        options:["Unclear strategy","Lack of budget","Insufficient headcount","Too many stakeholders",
+                 "Poor tooling","Unclear priorities","Slow approvals","Misaligned leadership"] },
+      { type:"slider", id:"lcs", label:"Leadership confidence score — overall, how confident are you in the direction of marketing today?",
+        min:1, max:10 },
+    ]
+  },
+
+  /* ── STEP 10 ── Final open-ended ─────────────────────────────── */
+  {
+    title: "Final thoughts",
+    sub:   "These open-ended questions help us understand the full picture.",
+    fields: [
+      { type:"textarea", id:"best",     label:"What part of marketing currently feels like it's working the best?" },
+      { type:"textarea", id:"inspired", label:"What inspired that answer?" },
+      { type:"textarea", id:"change",   label:"If you could change one thing about how marketing operates today, what would it be?" },
+    ]
+  },
+
+]; /* ← end STEPS */
+
+
+/* ================================================================
+   AIRTABLE FIELD MAP
+   ----------------------------------------------------------------
+   Map each field id (left) to the exact Airtable field name (right).
+   Ask your developer to fill in the Airtable Personal Access Token
+   and base/table IDs marked with TODO below.
+================================================================ */
+const AIRTABLE_BASE_ID  = "appLdR2bojvDtXCpI";   /* TODO: confirm */
+const AIRTABLE_TABLE    = "Survey Submissions";
+const AIRTABLE_PAT      = "YOUR_AIRTABLE_PAT_HERE"; /* TODO: replace with PAT */
+
+const AIRTABLE_FIELD_MAP = {
+  /* ── Respondent info ── */
+  name:         "Human Name",
+  email:        "Email",
+  org:          "Organization Name (parsed from email)",
+  seniority:    "Level of seniority",
+  date:         "Today's Date",
+  /* ── Purpose ── */
+  p1:  "Our marketing team shares a clear understanding of the story our company tells the market.",
+  p2:  "Recent campaigns reinforce the same core narrative rather than introducing unrelated messages.",
+  p3:  "Marketing leadership consistently communicates the role marketing plays in company growth.",
+  p4:  "Our campaigns clearly connect to broader business goals.",
+  p5:  "A new team member could quickly understand what our marketing stands for.",
+  p6:  "Marketing initiatives feel intentionally connected rather than loosely related.",
+  p7:  "Campaign messaging often changes direction mid-campaign.",
+  /* ── Position ── */
+  pos1: "Our team shares a consistent understanding of our ideal customer.",
+  pos2: "Different teams describe our audience in similar ways.",
+  pos3: "Our messaging clearly explains why customers should choose us instead of competitors.",
+  pos4: "Campaign messaging reinforces the same value proposition across channels.",
+  pos5: "New campaigns clearly connect to our core positioning.",
+  pos6: "Marketing initiatives consistently reinforce our differentiators.",
+  pos7: "Different teams often describe our target audience differently.",
+  /* ── Priorities ── */
+  pr1: "Our marketing team has clearly defined priorities for the current quarter.",
+  pr2: "Leadership communicates which initiatives matter most.",
+  pr3: "We run a manageable number of campaigns at one time.",
+  pr4: "New marketing requests are evaluated against existing priorities.",
+  pr5: "Our team understands which campaigns deserve the most attention.",
+  pr6: "Lower-priority work is regularly postponed or declined.",
+  pr7: "Our team is frequently asked to start new initiatives before finishing existing ones.",
+  /* ── Process ── */
+  pc1: "Campaigns follow a consistent planning process.",
+  pc2: "Creative briefs clearly define campaign goals, audience, and messaging.",
+  pc3: "Campaign work typically begins with defined strategy before production starts.",
+  pc4: "Feedback on creative work is structured and constructive.",
+  pc5: "Approval processes are predictable and efficient.",
+  pc6: "It is clear who has final decision authority for marketing initiatives.",
+  pc7: "Campaigns sometimes begin before strategy or briefs are clearly defined.",
+  /* ── Pride ── */
+  pd1: "Our team takes pride in the quality of the work we produce.",
+  pd2: "Campaigns reflect a clear creative standard for the brand.",
+  pd3: "Feedback strengthens creative work rather than stalling it.",
+  pd4: "The team feels confident presenting marketing work internally.",
+  pd5: "Creative ideas are encouraged during campaign planning.",
+  pd6: "Marketing work reflects the brand experience we want customers to have.",
+  pd7: "Much of our marketing work would not feel portfolio-worthy to the team producing it.",
+  /* ── Operational ── */
+  campvol:     "Campaign Volume - How many campaigns are typically active at the same time?",
+  brief:       "How often does campaign work begin before a formal brief is completed?",
+  stakeholders:"How many stakeholders typically review campaigns before launch?",
+  perf:        "Performance Visibility - After campaign launch, how clearly does the team understand whether they succeeded?",
+  constraints: "Structural Constraint Question What most limits marketing effectiveness today? (select up to three)",
+  lcs:         "Leadership Confidence Score Overall, how confident are you in the direction of marketing today?",
+  best:        "What part of marketing currently feels like it's working the best?",
+  inspired:    "What inspired that answer?",
+  change:      "If you could change one thing about how marketing operates today, what would it be?",
+};
+
+/* Redirect after successful submit */
+const REDIRECT_URL = "/";
+
+
+/* ================================================================
+   SLIDER ENDPOINT LABELS — edit text shown under each slider
+================================================================ */
+function endpointLabels(min, max) {
+  if (max === 10) return [`${min} — Not at all confident`, `${max} — Extremely confident`];
+  return [`${min} — Strongly disagree`, `${max} — Strongly agree`];
+}
+
+
+/* ================================================================
+   ENGINE — no need to edit below this line
+================================================================ */
+let currentStep = 0;
+const state = {};          /* stores all field values */
+const sliderTouched = {};  /* tracks which sliders have been interacted with */
+const TOTAL = STEPS.length;
+
+/* ---------- render ---------- */
+function render(idx) {
+  const step = STEPS[idx];
+  let html = `<div class="section-title">${step.title}</div>`;
+  if (step.sub) html += `<div class="section-sub">${step.sub}</div>`;
+
+  step.fields.forEach(f => {
+    html += buildField(f);
+  });
+
+  document.getElementById("step-body").innerHTML = html;
+
+  /* restore saved state */
+  step.fields.forEach(f => restoreField(f));
+
+  /* progress */
+  const pct = Math.round(((idx + 1) / TOTAL) * 100);
+  document.getElementById("step-label").textContent = `Step ${idx + 1} of ${TOTAL}`;
+  document.getElementById("step-pct").textContent    = `${pct}%`;
+  document.getElementById("progress-bar").style.width = `${pct}%`;
+
+  /* buttons */
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  btnPrev.className = idx === 0 ? "btn btn-hidden" : "btn";
+  btnNext.textContent = idx === TOTAL - 1 ? "Submit ✓" : "Next →";
+  btnNext.className   = "btn btn-primary";
+
+  document.getElementById("err-msg").style.display = "none";
+
+  /* auto-fill date */
+  const dateEl = document.getElementById("field-date");
+  if (dateEl && !state["date"]) {
+    dateEl.value = new Date().toISOString().split("T")[0];
+    state["date"] = dateEl.value;
+  }
+}
+
+/* ---------- build field HTML ---------- */
+function buildField(f) {
+  if (f.type === "slider") return buildSlider(f);
+  if (f.type === "multicheck") return buildMulticheck(f);
+
+  const note = f.note ? `<span style="font-size:12px;color:var(--text-muted);font-weight:400;"> — ${f.note}</span>` : "";
+
+  if (f.type === "text" || f.type === "email") {
+    const cb = f.id === "email" ? ` oninput="handleEmail()"` : "";
+    return `<div class="field">
+      <label for="field-${f.id}">${f.label}${note}</label>
+      <input type="${f.type}" id="field-${f.id}" autocomplete="off"${cb}>
+    </div>`;
+  }
+  if (f.type === "date") return `<div class="field">
+    <label for="field-${f.id}">${f.label}${note}</label>
+    <input type="date" id="field-${f.id}">
+  </div>`;
+  if (f.type === "textarea") return `<div class="field">
+    <label for="field-${f.id}">${f.label}${note}</label>
+    <textarea id="field-${f.id}" rows="3"></textarea>
+  </div>`;
+  if (f.type === "select") {
+    const opts = f.options.map(o => `<option value="${o}">${o}</option>`).join("");
+    return `<div class="field">
+      <label for="field-${f.id}">${f.label}${note}</label>
+      <select id="field-${f.id}"><option value="">Select…</option>${opts}</select>
+    </div>`;
+  }
+  return "";
+}
+
+function buildSlider(f) {
+  const min = f.min || 1;
+  const max = f.max || 5;
+  const [leftLabel, rightLabel] = endpointLabels(min, max);
+  const reverseTag = f.reverse ? `<span class="reverse-badge">reverse scored</span>` : "";
+  return `<div class="slider-block">
+    <div class="q-text">${f.label}${reverseTag}</div>
+    <div class="slider-row">
+      <input type="range" min="${min}" max="${max}" step="1" id="field-${f.id}"
+             oninput="handleSlider('${f.id}', this.value)">
+      <div class="slider-num empty" id="val-${f.id}">—</div>
+    </div>
+    <div class="slider-ends">
+      <span>${leftLabel}</span>
+      <span>${rightLabel}</span>
+    </div>
+  </div>`;
+}
+
+function buildMulticheck(f) {
+  const boxes = f.options.map(o => `
+    <label>
+      <input type="checkbox" name="${f.id}" value="${o}"
+             onchange="handleCheck('${f.id}', ${f.max || 99})">
+      ${o}
+    </label>`).join("");
+  return `<div class="field">
+    <label>${f.label}</label>
+    <div class="checkbox-list" id="field-${f.id}">${boxes}</div>
+  </div>`;
+}
+
+/* ---------- restore saved values on re-render ---------- */
+function restoreField(f) {
+  const val = state[f.id];
+  if (val === undefined) return;
+
+  if (f.type === "slider") {
+    const el = document.getElementById("field-" + f.id);
+    if (!el) return;
+    el.value = val;
+    el.classList.add("touched");
+    const numEl = document.getElementById("val-" + f.id);
+    numEl.textContent = val;
+    numEl.classList.remove("empty");
+    sliderTouched[f.id] = true;
+    return;
+  }
+  if (f.type === "multicheck") {
+    const boxes = document.querySelectorAll(`input[name="${f.id}"]`);
+    boxes.forEach(cb => { cb.checked = val.includes(cb.value); });
+    return;
+  }
+  const el = document.getElementById("field-" + f.id);
+  if (el) el.value = val;
+}
+
+/* ---------- handlers ---------- */
+function handleSlider(id, val) {
+  const el  = document.getElementById("field-" + id);
+  const num = document.getElementById("val-" + id);
+  el.classList.add("touched");
+  num.textContent = val;
+  num.classList.remove("empty");
+  sliderTouched[id] = true;
+  state[id] = parseInt(val);
+}
+
+function handleCheck(name, max) {
+  const checked = [...document.querySelectorAll(`input[name="${name}"]:checked`)];
+  if (checked.length > max) {
+    event.target.checked = false;
+    return;
+  }
+  state[name] = checked.map(c => c.value);
+}
+
+function handleEmail() {
+  const email = document.getElementById("field-email")?.value || "";
+  state["email"] = email;
+  const orgEl = document.getElementById("field-org");
+  if (!orgEl) return;
+  const match = email.match(/@([^.]+)\./);
+  if (match) {
+    const domain = match[1];
+    const freemail = ["gmail","yahoo","hotmail","outlook","icloud","me","mac","live"];
+    if (!freemail.includes(domain.toLowerCase())) {
+      const name = domain.charAt(0).toUpperCase() + domain.slice(1);
+      orgEl.value = name;
+      state["org"] = name;
+    }
+  }
+}
+
+/* ---------- save regular inputs to state on nav ---------- */
+function saveCurrentInputs() {
+  const step = STEPS[currentStep];
+  step.fields.forEach(f => {
+    if (f.type === "slider") return; /* handled live */
+    if (f.type === "multicheck") return; /* handled live */
+    const el = document.getElementById("field-" + f.id);
+    if (el) state[f.id] = el.value;
+  });
+}
+
+/* ---------- validate ---------- */
+function validateStep(idx) {
+  const step = STEPS[idx];
+  for (const f of step.fields) {
+    if (f.type === "slider") {
+      if (!sliderTouched[f.id]) return false;
+    }
+  }
+  return true;
+}
+
+/* ---------- navigate ---------- */
+function go(dir) {
+  saveCurrentInputs();
+
+  if (dir === 1 && !validateStep(currentStep)) {
+    document.getElementById("err-msg").style.display = "block";
+    return;
+  }
+
+  if (dir === 1 && currentStep === TOTAL - 1) {
+    submitSurvey();
+    return;
+  }
+
+  currentStep = Math.max(0, Math.min(TOTAL - 1, currentStep + dir));
+  render(currentStep);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- submit ---------- */
+async function submitSurvey() {
+  /* Build Airtable fields object */
+  const fields = {};
+  for (const [fieldId, airtableKey] of Object.entries(AIRTABLE_FIELD_MAP)) {
+    const val = state[fieldId];
+    if (val === undefined || val === "" || val === null) continue;
+    /* reverse-score computation (stored internally, not sent) */
+    fields[airtableKey] = Array.isArray(val) ? val.join(", ") : val;
+  }
+
+  /* Show loading state */
+  document.getElementById("btn-next").textContent = "Submitting…";
+  document.getElementById("btn-next").disabled = true;
+
+  try {
+    const res = await fetch(
+      `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(AIRTABLE_TABLE)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${AIRTABLE_PAT}`,
+        },
+        body: JSON.stringify({ fields }),
+      }
+    );
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || "Airtable error");
+    }
+
+    showSuccess();
+
+  } catch (e) {
+    document.getElementById("btn-next").textContent = "Submit ✓";
+    document.getElementById("btn-next").disabled = false;
+    document.getElementById("err-msg").textContent = `Submission failed: ${e.message}. Please try again.`;
+    document.getElementById("err-msg").style.display = "block";
+  }
+}
+
+/* ---------- success ---------- */
+function showSuccess() {
+  document.getElementById("progress-wrap").style.display = "none";
+  document.getElementById("nav-row").style.display       = "none";
+  document.getElementById("step-body").innerHTML = `
+    <div class="success">
+      <div class="success-icon">✅</div>
+      <h2>Thank you for completing the assessment!</h2>
+      <p>Your responses have been recorded.<br>You'll be redirected to the homepage in a moment.</p>
+    </div>`;
+  setTimeout(() => { window.location.href = REDIRECT_URL; }, 4000);
+}
+
+/* ---------- init ---------- */
+render(0);
+</script>
+</body>
+</html>
